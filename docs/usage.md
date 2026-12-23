@@ -107,11 +107,17 @@ For something smaller, ask for less: *"Add a FAQ section under the pricing table
 This needs an AI app that can read your project's files. What to expect:
 
 - Content and fonts come from the code, never invented. The agent checks that Figma has the code's fonts (`figma_get_fonts`) and flags any text that fell back to another font.
-- Components the file already has are reused as instances; a new one becomes a component once, then instances. Your SVG icons are imported as they are (`figma_import_svg`), never redrawn.
+- Components the file already has are reused as instances; a new one becomes a component once, then instances. Your SVG icons are imported as they are (`figma_import_svg`), never redrawn. Without a set of your own, icons come from Heroicons by name (`figma_search_icons`, `figma_insert_icon`), each kept once as a component on an "Icons" page.
 - Local images can be imported only from the exports folder or a folder listed in `BRIDGE_EXPORT_ROOTS` ([Configuration](configuration.md)), so the agent asks you to add the folder, or copies the file there.
 - One question you will get: when a value in the code and a Figma token disagree, it asks which one wins.
 
-The other direction works too: paste a Figma link and ask the agent to implement the design in your stack. It reads the design and its render, downloads the assets (`figma_download_assets`), and compares its result with the render.
+The other direction works too: paste a Figma link and ask the agent to implement the design in your stack. It reads the design and its render, downloads the assets (`figma_download_assets`), and compares its result with the render. When your project has no token file yet, ask for one: *"Export this file's tokens to `src/styles/tokens.css`"* writes the variables, modes and styles as CSS, a Tailwind theme or JSON (`figma_export_tokens`).
+
+### A list with your own data
+
+> Fill the product grid from `data/products.csv`: one card per row.
+
+The agent designs or picks one card, names its layers after your columns and repeats it once per row (`figma_fill_from_data`). The file must sit in the exports folder or a folder listed in `BRIDGE_EXPORT_ROOTS` ([Configuration](configuration.md)). Change the file and ask again: the cards that are there are updated, and it tells you which ones the data no longer has.
 
 ### A design system and tokens
 
@@ -122,7 +128,9 @@ What to expect:
 - The agent first reads what the file has (`figma_get_styles`, `figma_get_variable_defs`) and decides whose system it is: it applies your own, and treats another brand's styles as reference only.
 - Then, in order: a variable collection with a whole token family per call, with scopes and code names; colour, text and effect styles; components with properties and variants; the Dark values of each variable.
 - Variable modes are a paid-plan feature: in a Starter file Figma refuses the second mode, and the agent reports it `[C-047]`. The Plugin API keeps every plan limit `[C-045]`.
-- Library components, styles and variables are imported by key (`figma_import_library_assets`), read from a screen that uses them or from the library file open in Figma too.
+- Raw values in an older file can be tied to its tokens: *"Bind everything in this frame that matches one token."* What equals exactly one is bound (`figma_fix_findings`); where two tokens have the same value, the agent asks which one is meant.
+- Two tokens that say the same thing can become one: *"Replace `brand-old` with `color/brand` everywhere, then delete it."* The agent shows what would change first (`figma_replace_usages` with `dryRun`), and what still needs the old one.
+- Library components, styles and variables are imported by key (`figma_import_library_assets`), read from a screen that uses them. To find any component of a library by name, open the library file once and say *"Save this file as a library"* (`figma_library_catalog`); save it again after the library changes.
 
 ### Editing an existing design
 
@@ -133,6 +141,16 @@ What to expect:
 - **Edit gear**: targeted edits that match what is there (the file's styles, sizes and spacing), then one check. No rebuild, no new pages.
 - Only what you asked changes. A small edit is one tool call, so it is one undo step ([Undo](#undo-and-what-the-agent-deletes)).
 - A larger change to a design on the canvas, such as *"add a testimonials section in the style of this page"*, runs at the section gear: two directions in words, one build, one critique round.
+
+### A copy review or a translation
+
+> Export the texts of the checkout screens to `checkout.csv` so our translator can add German.
+
+Every text goes to the file with the id of its layer (`figma_scan_text_nodes` with `saveTo`). Add a column for the language, leave `id` and `text` as they are, then:
+
+> Import the `de` column of `checkout.csv` into a copy of the checkout screen.
+
+The texts land in the same places in the copy (`figma_import_texts`). Texts that were changed in Figma in the meantime are listed instead of overwritten.
 
 ### A motion ad or social reel
 
@@ -201,7 +219,7 @@ Once they run, a new deck of five or more slides is a page-gear job: a brief, tw
 - **`figma_check_layout`** measures a frame and returns numbers with a fix for each finding: text that overflows instead of wrapping, overlapping or clipped content, low contrast, placeholder copy, and raw colours where the file has styles. With `audit: ["craft", "tells"]` it adds finish defects and signs of a generated look. `ok: true` means no errors and no warnings. Ask for it on any frame: *"Run figma_check_layout with the craft and tells audits on the hero and list the findings."*
 - **Renders** (`figma_export_node`) are for judgement. Positions and sizes come from the document, not the picture: a model once called a card cut off that ended 200 px inside its frame `[C-070]`. To keep renders, ask the agent to save them (`figma_save_screenshots`); they land in the exports folder.
 - **The report** at the end lists the choices, the placeholders and what remains. A finding kept on purpose is named there with its reason.
-- **`figma_stress_test`** makes copies of a screen with translated, longer and bigger content and with many or no list items, checks each and says what broke, mapped back to your layers; the copies are deleted unless you ask to keep them. Ask for it on any screen real content will fill.
+- **`figma_stress_test`** makes copies of a screen with translated, longer and bigger content and with many or no list items, checks each and says what broke, mapped back to your layers; the copies are deleted unless you ask to keep them. Ask for it on any screen real content will fill. It also tries other widths: *"Does this screen hold up at 390 and 768 px?"*
 - **`figma_get_changes`** lists every call the agent made in this session, newest last, and any edit of yours to something it had touched. Ask the agent what it changed, or read it yourself.
 
 ### Videos

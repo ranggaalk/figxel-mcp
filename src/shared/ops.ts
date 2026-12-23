@@ -28,23 +28,25 @@ const BY_GROUP: Record<Group, readonly string[]> = {
     "get_metadata", "get_design_context", "get_node", "get_selection", "get_nodes_info",
     "get_variable_defs", "get_styles", "get_local_components", "get_fonts", "search_nodes",
     "scan_nodes_by_types", "scan_text_nodes", "get_pages", "get_annotations", "get_reactions", "suggest_fonts", "check_layout",
-    "get_library_variables", "get_component", "get_motion_context", "check_motion", "get_slide_grid", "get_brief",
+    "get_library_variables", "library_catalog", "get_component", "get_motion_context", "check_motion", "get_slide_grid", "get_brief",
     // Trust (trust spec §2.4): the server's journal of write calls, with what the plugin saw people change.
     "get_changes",
+    // Icons by name, from the bundled Heroicons (role quality plan W8).
+    "search_icons",
   ],
   create: [
     "create_from_spec", "create_frame", "create_text", "create_rectangle", "create_ellipse",
     "create_line", "create_polygon", "create_star", "create_vector",
     "create_section", "create_page", "create_instance", "convert_to_component", "combine_as_variants",
     "create_variable_collection", "create_variable", "create_paint_style", "create_text_style",
-    "create_effect_style", "import_svg", "import_image",
+    "create_effect_style", "import_svg", "insert_icon", "import_image",
     "create_variables", "create_grid_style", "import_library_assets", "create_slot",
     "create_stickies", "create_shapes_with_text", "create_connectors", "create_table", "create_code_block", "create_link_preview",
     "create_slides", "create_storyboard", "create_animatic",
   ],
   modify: [
-    "set_text", "set_text_properties", "set_text_range", "find_replace_text", "rename_node", "batch_rename_nodes", "move_nodes",
-    "resize_nodes", "rotate_nodes", "reorder_nodes", "reparent_nodes", "clone_node",
+    "set_text", "set_text_properties", "set_text_range", "find_replace_text", "import_texts", "rename_node", "batch_rename_nodes", "move_nodes",
+    "resize_nodes", "rotate_nodes", "reorder_nodes", "reparent_nodes", "clone_node", "fill_from_data",
     "delete_nodes", "group_nodes", "ungroup_nodes", "boolean_nodes", "flatten_nodes", "set_mask", "set_visible", "set_locked", "set_opacity",
     "set_auto_layout", "set_constraints", "swap_component", "detach_instance", "add_component_property", "set_instance_properties",
     "add_variable_mode", "set_variable_value", "delete_variable", "delete_variable_collection", "delete_style",
@@ -56,7 +58,7 @@ const BY_GROUP: Record<Group, readonly string[]> = {
   ],
   style: [
     "set_fills", "set_strokes", "set_corner_radius", "set_effects", "set_blend_mode", "set_layout_grids",
-    "apply_style_to_node", "bind_variable_to_node", "set_reactions", "remove_reactions",
+    "apply_style_to_node", "bind_variable_to_node", "replace_usages", "fix_findings", "set_reactions", "remove_reactions",
     "set_variable_mode", "update_style", "set_description", "set_keyframes", "remove_keyframes",
     "set_scroll_behavior", "set_prototype_flows", "set_slide_transition", "set_motion_plan",
     // The role process (spec ADR #42): they write shared plugin data only, and are checked on their own call (never a batch step).
@@ -65,7 +67,7 @@ const BY_GROUP: Record<Group, readonly string[]> = {
     // rollback undoes back to one; a stress test builds copies and removes them.
     "savepoint", "rollback", "stress_test",
   ],
-  export: ["export_node", "save_screenshots", "export_frames_to_pdf", "download_assets", "export_video", "review_video"],
+  export: ["export_node", "save_screenshots", "export_frames_to_pdf", "download_assets", "export_tokens", "export_video", "review_video"],
   // Held back from the release on 2026-10-14 (the owner judged the generated
   // sound not good enough yet, and the licensed-files path is not built):
   // registered only with BRIDGE_ENABLE_AUDIO=1, as `eval` is only with
@@ -89,7 +91,7 @@ const DESTRUCTIVE = new Set([
 // review_video reads a file the bridge already wrote, and the audio tools read and write
 // files on this machine: none has a plugin op. generate_audio { nodeId } reads the frame
 // through check_motion's op, which the editor gate judges as itself.
-const BRIDGE_ONLY = new Set(["status", "get_guide", "review_video", "analyze_audio", "add_audio", "generate_audio"]);
+const BRIDGE_ONLY = new Set(["status", "get_guide", "search_icons", "review_video", "analyze_audio", "add_audio", "generate_audio"]);
 
 export const OPS: ReadonlyMap<string, OpInfo> = new Map(
   GROUPS.flatMap((group) =>

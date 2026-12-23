@@ -11,6 +11,7 @@ In a product the words are controls: a button's label is the decision the person
 - **Errors sit next to the field they are about,** in plain words: what went wrong and how to fix it. "Enter a date after today" rather than "Invalid date"; "This slot was just taken. Pick another time." rather than "Error 409". Never blame the person, never "Oops" or "Uh-oh", never a code alone. The person's input stays in the field.
 - **Empty states say what will appear and how to start:** "No bookings yet. Book a bench slot and it shows here." with the action as a button.
 - **Confirmations say what happened and what comes next:** "Booked: Saturday 10:00, bench 4. The details are in your email."
+- **Before something that cannot be undone, name the thing and what is lost:** "Delete Saturday 10:00? The bench goes to the next rider." The buttons are the action and the way out, "Delete booking" and "Keep booking", never "Yes" and "No" or a "Cancel" that could mean either.
 - **Cut every word that is not needed.** Each label, line and message is read at the moment of a decision; a sentence the person can skip should not be there.
 - **Numbers, dates, times and prices in the reader's format,** with units: "£8 for 45 minutes", not "8.00 GBP / 0.75 h".
 - **Specific beats promotional:** a fact the reader can use ("six repair stands, tools included") reads as more useful than a claim ("an amazing repair experience").
@@ -24,6 +25,7 @@ In a product the words are controls: a button's label is the decision the person
 | ERR_CARD_DECLINED | Your card was declined. Try another card or pay at the desk. | words, a way forward |
 | Nothing here | No saved bikes yet. Add a bike to book faster next time. | what appears, how to start |
 | Learn more | See opening hours | names the destination |
+| Are you sure? Yes / No | Delete this bike? Its service history goes with it. Delete bike / Keep bike | names the thing, the loss and both ways out |
 
 ## The copy audit
 
@@ -49,5 +51,15 @@ Stage 7's last pass, after the states exist:
 6. Before sign-off, put the words under real pressure: figma_stress_test { nodeId: <each screen> }, one run per screen for this pass and the states pass. Its copy cases are `expand` (every text grown as translation grows it, short strings most: up to three times their length), `long` (twice the words, single words as 24-character compounds) and `numbers` (every figure large: $9.99 becomes $12,345.99); `many` and `empty` fill and empty the lists. Fix what it breaks in the layout, never by cutting the real copy to fit, and run it again (section `states` has the fixes).
 
 The copy lens of the critique judges the result; for a ux deliverable it reads errors, empty states and confirmations as well as headlines.
+
+## Another language
+
+When the brief asks for a second language, the words change and the layout has to hold:
+
+1. figma_scan_text_nodes { nodeId: <screen>, saveTo: "checkout.csv" } writes every string with its id. Add a column named after the language (`de`) and translate into it; keep `id` and `text` as they are.
+2. Translate meaning, not words: a button stays a verb, names and codes stay as they are, and one term is one word on every screen.
+3. Dates, numbers, currency and units follow the language and the country of the people in the brief: 1,234.50 in US English is 1.234,50 in German, and 12/03 is two different days in the US and the UK, so write the month as a word where it matters.
+4. figma_clone_node the screen, then figma_import_texts { path, column: "de", fromId: <screen>, intoId: <the copy> }. The import is unverified in Design, so without BRIDGE_ALLOW_UNVERIFIED it is refused there: use figma_set_text per string.
+5. figma_check_layout on the copy, then fix what the longer words broke in the layout: hug instead of fixed widths, two lines where there was one. Right-to-left languages also mirror the layout: name that in the report if the brief did not plan it.
 
 Evidence (claim ids, for maintainers): [C-360] [C-370] [C-349] [C-350] [C-372] [C-215] [C-391] [C-396]

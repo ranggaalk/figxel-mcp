@@ -98,6 +98,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   suggest_fonts: everywhere(),
   check_layout: everywhere(),
   get_library_variables: designOnlySoFar(),
+  // Reads as get_local_components and get_styles do, plus getPublishStatusAsync; no live run yet.
+  library_catalog: row(U, U, U),
   get_component: designOnlySoFar(),
   get_motion_context: row("yes", "no", "no", { why: MOTION_WHY }),
   // A read, so it runs; Design turns yes from spikes/results/live-check-motion.json.
@@ -112,6 +114,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   // the page it watches. Design yes ahead of spikes/live-trust.mjs (spec §5),
   // for the reason the trust writes below give; a read runs in FigJam and Slides anyway.
   get_changes: designOnlySoFar(),
+  // Answered by the bridge from the bundled icons; Figma is never asked.
+  search_icons: everywhere(),
   // create — createPage in FigJam [C-142] and createSection in Slides [C-137] are contradicted, so unmeasured.
   create_from_spec: designOnlySoFar(),
   create_frame: designOnlySoFar(),
@@ -133,6 +137,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   create_text_style: row("yes", "no", "no", { why: STYLES_WHY }),
   create_effect_style: row("yes", "no", "no", { why: STYLES_WHY }),
   import_svg: designOnlySoFar(),
+  // Keeps each icon as a component; no live run yet.
+  insert_icon: row(U, "no", U, { why: COMPONENTS_WHY, instead: { figjam: "place the drawing with figma_import_svg" } }),
   import_image: designOnlySoFar(),
   create_variables: designOnlySoFar(),
   create_grid_style: row("yes", "no", "no", { why: STYLES_WHY }),
@@ -175,6 +181,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   set_text_properties: designOnlySoFar(),
   set_text_range: designOnlySoFar(),
   find_replace_text: designOnlySoFar(),
+  // Writes texts the way set_text does; no live run yet.
+  import_texts: row(U, U, U),
   rename_node: designOnlySoFar(),
   batch_rename_nodes: designOnlySoFar(),
   move_nodes: designOnlySoFar(),
@@ -183,6 +191,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   reorder_nodes: designOnlySoFar(),
   reparent_nodes: designOnlySoFar(),
   clone_node: designOnlySoFar(),
+  // Clones and fills an item with the calls clone_node, set_text and set_instance_properties make; no live run yet.
+  fill_from_data: row(U, U, U),
   delete_nodes: designOnlySoFar(),
   group_nodes: designOnlySoFar(),
   ungroup_nodes: designOnlySoFar(),
@@ -234,6 +244,10 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   set_layout_grids: designOnlySoFar(),
   apply_style_to_node: designOnlySoFar(),
   bind_variable_to_node: designOnlySoFar(),
+  // Writes text ranges and component properties as no recorded spike has: unmeasured until one runs.
+  replace_usages: row(U, U, U),
+  // Binds and styles with the calls of the two above, on what it matched itself; no live run yet.
+  fix_findings: row(U, U, U),
   set_reactions: designOnlySoFar(),
   remove_reactions: designOnlySoFar(),
   set_variable_mode: designOnlySoFar(),
@@ -282,6 +296,8 @@ export const EDITOR_SUPPORT: Readonly<Record<string, EditorRow>> = {
   save_screenshots: everywhere(),
   export_frames_to_pdf: everywhere(),
   download_assets: everywhere(),
+  // A read, so it runs everywhere; Design turns yes once a live run is recorded under spikes/results/.
+  export_tokens: row(U, U, U),
   export_video: row("yes", "no", "no", {
     why: VIDEO_WHY,
     instead: { figjam: STILL, slides: `${STILL}, or the deck as a PDF with figma_export_frames_to_pdf` },

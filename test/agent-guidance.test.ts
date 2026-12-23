@@ -225,6 +225,20 @@ const NEW_TOOLS = [
   "set_brief", "get_brief", "sign_off",
   // Trust (ADR #43).
   "get_changes", "savepoint", "rollback", "stress_test",
+  // Heroicons by name (role quality plan W8).
+  "search_icons", "insert_icon",
+  // Tokens as a file for the code.
+  "export_tokens",
+  // Merging and retiring tokens.
+  "replace_usages",
+  // Real rows into a design.
+  "fill_from_data",
+  // Texts to a file and back.
+  "import_texts",
+  // Findings with one answer.
+  "fix_findings",
+  // Library components and styles by name.
+  "library_catalog",
 ];
 
 /** The FigJam and Slides tools; the tool chooser must route to each too. */

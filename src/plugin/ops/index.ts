@@ -26,11 +26,18 @@ import { SHAPE_OPS } from "./shapes.js";
 import { SLIDES_OPS } from "./slides.js";
 import { STORYBOARD_OPS } from "./storyboard.js";
 import { STYLE_OPS } from "./style.js";
+import { TOKEN_EXPORT_OPS } from "./token-export.js";
 import { TOKEN_OPS } from "./tokens.js";
 import { TYPOGRAPHY_OPS } from "./typography.js";
 import { VARIABLE_OPS } from "./variable.js";
+import { INSERT_ICON_OPS } from "../insert-icon.js";
+import { FILL_OPS } from "../fill.js";
+import { FIX_OPS } from "../fix.js";
+import { LIBRARY_CATALOG_OPS } from "../library-catalog.js";
 import { STRESS_OPS } from "../stress.js";
+import { TEXTS_OPS } from "../texts.js";
 import { TRUST_OPS } from "../trust.js";
+import { USAGE_OPS } from "../usages.js";
 
 // create_from_spec's board types (sticky, shape, table, code, connector) are
 // looked up by name at call time, so they must be registered before the first
@@ -74,6 +81,13 @@ export const PLUGIN_OPS: Record<string, PluginOp> = {
   ...ASSET_OPS,
   ...SHAPE_OPS,
   ...TOKEN_OPS,
+  ...INSERT_ICON_OPS,
+  ...TOKEN_EXPORT_OPS,
+  ...USAGE_OPS,
+  ...FILL_OPS,
+  ...TEXTS_OPS,
+  ...FIX_OPS,
+  ...LIBRARY_CATALOG_OPS,
   ...MOTION_OPS,
   ...MOTION_PLAN_OPS,
   ...MOTION_SNAPSHOT_OPS,

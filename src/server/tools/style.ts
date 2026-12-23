@@ -196,6 +196,49 @@ export function registerStyle(server: McpServer, bridge: Bridge, wanted: (op: st
   );
 
   tool(
+    "replace_usages",
+    "Replace a token's usages",
+    "Swap one variable or style for another wherever it is used: every bound field, text runs and gradient stops included. For " +
+      "merging duplicates or retiring a token before figma_delete_variable / figma_delete_style. `from` and `to` are the same kind and " +
+      "type, by id or exact name. A layer inside an instance is left to follow its main component, and written only where it already " +
+      "overrides it. With `tokens`, the variables and styles built on `from` move too. `dryRun` returns the plan and changes nothing. " +
+      "`stillUsing` in the result names what still needs `from` in the scope: absent means it is free there. Raw values: figma_bind_variable_to_node. " +
+      PER_ITEM,
+    {
+      from: z.string().describe('The variable or style to replace: id, or exact name, e.g. "color/brand-old".'),
+      to: z.string().describe("The one to use instead."),
+      scope: z.enum(["page", "selection", "subtree", "document"]).optional().describe('Default "page"; "subtree" when nodeId is given; "document" reads every page.'),
+      nodeId: z.string().optional().describe('Subtree root when scope is "subtree".'),
+      tokens: z.boolean().optional().describe('Also repoint local variables and styles that take their value from `from`. Default true for "document", else false.'),
+      dryRun: z.boolean().optional().describe("Return what would change without changing it. Default false."),
+    },
+  );
+
+  tool(
+    "fix_findings",
+    "Fix what has one answer",
+    "Apply the fixes of figma_check_layout findings that have one certain answer, across a frame: a raw colour, spacing or radius equal " +
+      "to exactly one variable or style meant for that use is bound to it (the alias, not the primitive behind it; in the layer's own " +
+      "mode); a text set exactly like one text style gets that style; a text that runs past its column fills it and wraps. Only the " +
+      "wrapped text looks different afterwards. Where several tokens match, `undecided` lists them for you to choose " +
+      "(figma_bind_variable_to_node); values no token has are counted in `unmatched`. Instances are left to their component. `dryRun` " +
+      "first on work that is not yours. " +
+      PER_ITEM,
+    {
+      nodeId: z.string().optional().describe("The frame to fix. Defaults to the selection; never the whole page unless you pass its id."),
+      nodeIds: z.array(z.string()).min(1).max(100).optional().describe("Or several of them."),
+      kinds: z
+        .array(z.enum(["unbound_color", "unbound_spacing", "unbound_radius", "unstyled_text", "text_overflow"]))
+        .min(1)
+        .max(5)
+        .optional()
+        .describe("Only these. Default all five."),
+      dryRun: z.boolean().optional().describe("Return what would change without changing it. Default false."),
+      maxNodes: z.number().int().min(1).max(50000).optional().describe("Stop after this many layers. Default 3000."),
+    },
+  );
+
+  tool(
     "set_reactions",
     "Set prototype reactions",
     "Replace a node's prototype interactions. `reactions` is a JSON array. Shorthand per entry: " +

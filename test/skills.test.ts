@@ -225,7 +225,11 @@ describe("the move from guides.ts kept every word (snapshot of a6ebb06)", () => 
       "rows for the storyboard, animatic, motion-check and video-review tools, and the changed ones; figma_set_motion_plan and the final render (2026-10-14); " +
       "a sound row that names no tool: the audio tools were held back (2026-10-14, docs/superpowers/plans/2026-10-14-audio-held.md); " +
       "the role process (2026-10-16): rows for figma_set_brief, figma_get_brief and figma_sign_off, the new audits and final exports; " +
-      "trust (2026-10-19): rows for figma_savepoint, figma_get_changes, figma_rollback and figma_stress_test",
+      "trust (2026-10-19): rows for figma_savepoint, figma_get_changes, figma_rollback and figma_stress_test; " +
+      "2026-12-23: rows for figma_search_icons and figma_insert_icon, figma_export_tokens, figma_replace_usages, figma_fill_from_data, " +
+      "figma_import_texts, figma_fix_findings and figma_library_catalog, figma_search_nodes' `uses` and figma_stress_test's `widths`",
+    rules: "a project with no token file gets one from figma_export_tokens (2026-12-23)",
+    library: "keys of library components and styles come from figma_library_catalog once the library file was saved (2026-12-23)",
     typography: "body sizes and leading from C-210, the accented-word habit, figures checked at display size, and criteria before figma_suggest_fonts' ranking; families checked by filter, figma_suggest_fonts optional (acceptance run 1); new text's lineHeight and letterSpacing as strings, a bare number px (found later)",
     slides:
       "a new deck runs the design skill's page gear; the deck principles became decisions the brief makes (C-218); " +

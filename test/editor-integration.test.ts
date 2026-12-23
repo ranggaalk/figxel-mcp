@@ -62,8 +62,10 @@ describe("the FigJam and Slides tools, wired", () => {
     // figma_set_motion_plan, and figma_analyze_audio, figma_add_audio and figma_generate_audio
     // (in the catalog, held back from default registration), and the role process's
     // figma_set_brief, figma_get_brief and figma_sign_off, and trust's figma_get_changes,
-    // figma_savepoint, figma_rollback and figma_stress_test.
-    expect(OPS.size).toBe(144);
+    // figma_savepoint, figma_rollback and figma_stress_test, and the eight of 2026-12-23: figma_search_icons,
+    // figma_insert_icon, figma_export_tokens, figma_replace_usages, figma_fill_from_data, figma_import_texts,
+    // figma_fix_findings and figma_library_catalog.
+    expect(OPS.size).toBe(152);
   });
 
   it("every catalog op the plugin answers is implemented there, with the same write flag", () => {

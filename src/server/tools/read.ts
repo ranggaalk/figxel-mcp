@@ -3,12 +3,15 @@
 // cancellation and error shaping are identical to every other tool.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { OPS } from "../../shared/ops.js";
 import type { Bridge } from "../bridge.js";
+import type { ExportRoots } from "../exports.js";
 import { briefIdInForce, type RoleProcess } from "../role-process.js";
 import { fitDescription } from "./params.js";
 import { forwardTool, type Extra } from "./forward.js";
+import { saveTexts } from "./texts.js";
 
 const SESSION = {
   session: z
@@ -29,6 +32,8 @@ function readTool(
   shape: z.ZodRawShape,
   /** Fill in defaults the server knows and the plugin does not (figma_check_layout's briefId). */
   prepare?: (args: Record<string, unknown>) => Promise<Record<string, unknown>>,
+  /** Answer a call some other way than one forwarded op; undefined leaves it to that. */
+  instead?: (args: Record<string, unknown>, extra: Extra) => Promise<CallToolResult> | undefined,
 ) {
   // The toolset decides which reads exist; an op outside it is not registered at
   // all rather than registered-and-refusing.
@@ -47,11 +52,11 @@ function readTool(
       },
     },
     async (args: Record<string, unknown>, extra: Extra) =>
-      forwardTool(bridge, op, prepare ? await prepare(args) : args, extra, { session: args.session as string | undefined }),
+      instead?.(args, extra) ?? forwardTool(bridge, op, prepare ? await prepare(args) : args, extra, { session: args.session as string | undefined }),
   );
 }
 
-export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: string) => boolean, roles?: RoleProcess): void {
+export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: string) => boolean, roles?: RoleProcess, roots?: ExportRoots): void {
   readTool(
     server,
     bridge,
@@ -221,7 +226,8 @@ export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: str
     "Search nodes by name or type",
     "Find nodes by name substring, by what their text says (`text`: a TEXT node's characters, a sticky's, shape's or " +
       "connector's label, a code block, a table cell — a cell hit names its `cell`), and/or Figma node type, or every instance " +
-      "of a component (`componentId`; for a variant set, every variant's instances, each hit naming the variant it shows). " +
+      "of a component (`componentId`; for a variant set, every variant's instances, each hit naming the variant it shows), or every " +
+      "layer that uses a variable or style (`uses`; each hit names the `fields`, plus the variables and styles built on it). " +
       "`scope` picks where to look: the current page (default), the current selection, or a specific subtree; the result's " +
       "`scope` says which root was searched. Paginated with `limit` + `cursor`. Every text in a subtree: figma_scan_text_nodes.",
     {
@@ -230,6 +236,7 @@ export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: str
       exactName: z.boolean().optional().describe("Match the name exactly instead of as a substring. Default false."),
       type: z.string().optional().describe("Figma node type, e.g. FRAME, TEXT, COMPONENT, INSTANCE, RECTANGLE."),
       componentId: z.string().optional().describe("A COMPONENT or COMPONENT_SET id (or link): find its instances. query/type then optional."),
+      uses: z.string().optional().describe("A variable or style, by id or exact name: find the layers that use it. query/type then optional."),
       scope: z.enum(["page", "selection", "subtree"]).optional().describe("Where to search. Default \"page\"."),
       nodeId: z.string().optional().describe("Subtree root when scope is \"subtree\": node id or a Figma link."),
       limit: z.number().int().min(1).max(500).optional().describe("Max results. Default 50."),
@@ -263,8 +270,8 @@ export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: str
       "when figma_get_design_context cut it at maxTextChars. TEXT nodes, and on a board the text a sticky, shape or " +
       "connector holds, code blocks, and one item per non-empty table cell (its `cell`); `types` narrows it. Paginated by " +
       "item: a truncated scan says so rather than returning a partial document as if it were whole. The result's `scope` " +
-      "names the root that was scanned (in Slides, with nothing selected, the focused slide). Finding one text: " +
-      "figma_search_nodes { text }.",
+      "names the root that was scanned (in Slides, with nothing selected, the focused slide). `saveTo` writes them all to a " +
+      "file for review or translation instead; figma_import_texts brings it back. Finding one text: figma_search_nodes { text }.",
     {
       nodeId: z.string().optional().describe("Subtree root: node id or a Figma link. Defaults to the one selected layer, then the current page."),
       types: z
@@ -275,7 +282,11 @@ export function registerRead(server: McpServer, bridge: Bridge, wanted: (op: str
         .describe("Only these holders. Default all six."),
       limit: z.number().int().min(1).max(5000).optional().describe("Max text items. Default 500."),
       cursor: z.string().optional().describe("Opaque cursor from a previous truncated call."),
+      saveTo: z.string().optional().describe("Write every text to this .csv or .json (id, layer, text) and return its path. Same path rules as figma_export_node's saveTo."),
+      overwrite: z.boolean().optional().describe("With `saveTo`: replace a file that is already there. Default false."),
     },
+    undefined,
+    (args, extra) => (roots && typeof args.saveTo === "string" ? saveTexts(bridge, roots, args, extra) : undefined),
   );
 
   readTool(

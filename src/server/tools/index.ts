@@ -22,6 +22,9 @@ import { registerTypography } from "./typography.js";
 import { registerEval } from "./eval.js";
 import { registerExport } from "./export.js";
 import { registerFigjam } from "./figjam.js";
+import { registerIcons } from "./icons.js";
+import { registerFill } from "./fill.js";
+import { registerLibraryCatalog } from "./library-catalog.js";
 import { registerModify } from "./modify.js";
 import type { VideoJobs } from "../video-jobs.js";
 import { registerMotion } from "./motion.js";
@@ -33,6 +36,8 @@ import { registerReview } from "./review.js";
 import { registerSlides } from "./slides.js";
 import { registerStoryboard } from "./storyboard.js";
 import { registerStyle } from "./style.js";
+import { registerTokenExport } from "./token-export.js";
+import { registerTexts } from "./texts.js";
 import { registerTokens } from "./tokens.js";
 import { registerTrust } from "./trust.js";
 
@@ -41,8 +46,8 @@ const IMPLEMENTED_READ = [
   "get_metadata", "get_pages", "get_node", "get_nodes_info", "get_selection", "get_design_context",
   "search_nodes", "scan_nodes_by_types", "scan_text_nodes", "get_styles", "get_variable_defs",
   "get_local_components", "get_fonts", "get_annotations", "get_reactions", "check_layout", "suggest_fonts",
-  "get_library_variables", "get_component", "get_motion_context", "check_motion", "get_slide_grid", "get_brief",
-  "get_changes",
+  "get_library_variables", "library_catalog", "get_component", "get_motion_context", "check_motion", "get_slide_grid", "get_brief",
+  "get_changes", "search_icons",
 ] as const;
 
 /** Create ops implemented so far (spec §12 phase 2). */
@@ -50,7 +55,7 @@ const IMPLEMENTED_CREATE = [
   "create_from_spec", "create_frame", "create_text", "create_rectangle", "create_ellipse",
   "create_line", "create_polygon", "create_star", "create_vector",
   "create_section", "create_page", "create_instance", "convert_to_component", "combine_as_variants", "create_variable_collection",
-  "create_variable", "create_paint_style", "create_text_style", "create_effect_style", "import_svg", "import_image",
+  "create_variable", "create_paint_style", "create_text_style", "create_effect_style", "import_svg", "insert_icon", "import_image",
   "create_variables", "create_grid_style", "import_library_assets", "create_slot",
   "create_stickies", "create_shapes_with_text", "create_connectors", "create_table", "create_code_block", "create_link_preview",
   "create_slides", "create_storyboard", "create_animatic",
@@ -58,7 +63,7 @@ const IMPLEMENTED_CREATE = [
 
 /** Export ops implemented so far (spec §12 phase 1: figma_export_node). */
 const IMPLEMENTED_EXPORT = [
-  "export_node", "save_screenshots", "export_frames_to_pdf", "download_assets", "export_video", "review_video",
+  "export_node", "save_screenshots", "export_frames_to_pdf", "download_assets", "export_tokens", "export_video", "review_video",
 ] as const;
 
 /**
@@ -71,7 +76,7 @@ const IMPLEMENTED_AUDIO = ["analyze_audio", "add_audio", "generate_audio"] as co
 /** Style ops implemented so far (spec §12 phase 2: fills, strokes, corner radius). */
 const IMPLEMENTED_STYLE = [
   "set_fills", "set_strokes", "set_corner_radius", "set_effects", "set_blend_mode", "set_layout_grids", "apply_style_to_node",
-  "bind_variable_to_node", "set_reactions", "remove_reactions",
+  "bind_variable_to_node", "replace_usages", "fix_findings", "set_reactions", "remove_reactions",
   "set_variable_mode", "update_style", "set_description", "set_keyframes", "remove_keyframes", "set_scroll_behavior", "set_prototype_flows",
   "set_slide_transition", "set_motion_plan", "set_brief", "sign_off", "savepoint", "rollback", "stress_test",
 ] as const;
@@ -81,8 +86,8 @@ const IMPLEMENTED_META = ["select", "navigate_page", "zoom_to"] as const;
 
 /** Modify ops implemented so far (spec §12 phase 2). */
 const IMPLEMENTED_MODIFY = [
-  "set_text", "set_text_properties", "set_text_range", "find_replace_text", "rename_node", "batch_rename_nodes", "move_nodes",
-  "resize_nodes", "rotate_nodes", "reorder_nodes", "reparent_nodes", "clone_node",
+  "set_text", "set_text_properties", "set_text_range", "find_replace_text", "import_texts", "rename_node", "batch_rename_nodes", "move_nodes",
+  "resize_nodes", "rotate_nodes", "reorder_nodes", "reparent_nodes", "clone_node", "fill_from_data",
   "delete_nodes", "group_nodes", "ungroup_nodes", "boolean_nodes", "flatten_nodes", "set_mask", "set_visible", "set_locked", "set_opacity", "set_auto_layout",
   "set_constraints", "swap_component", "detach_instance", "add_component_property", "set_instance_properties", "add_variable_mode", "set_variable_value",
   "delete_variable", "delete_variable_collection", "delete_style", "undo_step",
@@ -163,15 +168,20 @@ export function registerTools(
   registerGuide(server, wanted, ledger);
   // Each group registers once and skips the ops the toolset did not select, so
   // BRIDGE_TOOLSET=core registers only the core tier within each group.
-  registerRead(server, bridge, wanted, roles);
+  registerRead(server, bridge, wanted, roles, roots);
   registerCreate(server, bridge, wanted, roles);
   registerModify(server, bridge, wanted, logger, roles);
+  registerFill(server, bridge, roots, wanted);
   registerStyle(server, bridge, wanted);
   registerNavigate(server, bridge, wanted);
   registerTypography(server, bridge, roots, wanted);
+  registerIcons(server, bridge, wanted);
+  registerTexts(server, bridge, roots, wanted);
   registerExport(server, bridge, roots, wanted, roles);
   registerTokens(server, bridge, wanted);
+  registerTokenExport(server, bridge, roots, wanted);
   registerComponents(server, bridge, wanted);
+  registerLibraryCatalog(server, bridge, roots, wanted);
   registerMotion(server, bridge, roots, wanted, { media, maxWaitS: config.videoMaxWaitS, process: motion, roles, ...(videoJobs ? { jobs: videoJobs } : {}) });
   registerMotionPlan(server, bridge, wanted, motion, roles);
   registerCheckMotion(server, bridge, wanted, motion);

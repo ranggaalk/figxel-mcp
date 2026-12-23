@@ -14,14 +14,15 @@
 | Pages | figma_get_pages, figma_navigate_page, figma_create_page |
 | Understand a design | figma_get_design_context (follow nextCursor) |
 | One node / several nodes | figma_get_node, figma_get_nodes_info |
-| Find things | figma_search_nodes, figma_scan_nodes_by_types, figma_scan_text_nodes |
+| Find things | figma_search_nodes (`uses`: every layer that uses a variable or style), figma_scan_nodes_by_types, figma_scan_text_nodes |
 | The design system | figma_get_design_context (stylesUsed, incl. library), figma_get_styles (local, with values), figma_get_variable_defs (values per mode; { nodeId } for one screen's tokens), figma_get_local_components, figma_get_component, figma_get_fonts |
-| Team libraries | figma_get_library_variables, figma_import_library_assets (components, sets, styles, variables by key) |
+| Team libraries | figma_library_catalog (by name; `save: true` in each library first), figma_get_library_variables, figma_import_library_assets (components, sets, styles, variables by key) |
 | **A whole section or screen** | **figma_create_from_spec** (frames, text, shapes, svg icons, images, instances in one call) |
 | A single container | figma_create_frame (+ figma_set_auto_layout to change it later) |
 | Text | figma_create_text, figma_set_text, figma_find_replace_text |
+| All texts to a file and back (translation) | figma_scan_text_nodes { saveTo }, then figma_import_texts { path, column }; the import is unverified in Design, so refused there unless BRIDGE_ALLOW_UNVERIFIED is set; by hand: figma_set_text per id |
 | Typography | figma_get_fonts (what loads: scope "available" filtered by `families` or `query`, never the whole list), figma_suggest_fonts (optional: style names; its ranking is the default to beat), figma_set_text_properties, figma_set_text_range |
-| Icons and images | figma_import_svg, figma_import_image |
+| Icons and images | figma_search_icons, then figma_insert_icon (Heroicons; unverified, see above); figma_import_svg for your own; figma_import_image |
 | A layer of this file as a picture (a styleframe into a storyboard panel) | figma_import_image { renderNodeId, nodeId } |
 | Shapes | figma_create_rectangle, figma_create_ellipse, figma_create_polygon, figma_create_star, figma_create_line, figma_create_vector (any SVG path) |
 | Shape operations | figma_boolean_nodes (union / subtract / intersect / exclude), figma_flatten_nodes, figma_set_mask |
@@ -32,13 +33,17 @@
 | Clip content | figma_set_clips_content |
 | Layout grids | figma_set_layout_grids, figma_create_grid_style |
 | Tokens | figma_create_variables (a family per call), figma_set_variable_properties (scopes, codeSyntax), figma_update_variable_collection, figma_apply_style_to_node, figma_bind_variable_to_node, figma_create_variable…, figma_create_…_style, figma_update_style |
+| Merge or retire a token | figma_search_nodes { uses }, figma_replace_usages (`dryRun` first; delete the old one once `stillUsing` is absent); unverified (see above), by hand: figma_bind_variable_to_node, figma_apply_style_to_node |
 | Show a mode (e.g. Dark) | figma_set_variable_mode |
+| Bind the raw values that match one token | figma_fix_findings (`dryRun` first; settle `undecided` yourself); unverified (see above), by hand: figma_check_layout { audit: ["tokens"] }, then figma_bind_variable_to_node |
 | Arrange | figma_move_nodes (x and y written together and read back), figma_resize_nodes (width, height, sizing), figma_rotate_nodes, figma_reorder_nodes, figma_reparent_nodes, figma_group_nodes, figma_set_constraints |
 | Duplicate | figma_clone_node (lands right after its source) |
+| Repeat a card or row with real data | figma_fill_from_data (CSV, JSON or `data`; name layers after columns); unverified (see above), by hand: figma_clone_node per item, then figma_set_text |
 | **A polish pass** (many small edits, one undo) | figma_batch (`itemsFailed` lists nodes a step could not change) |
 | Check | figma_check_layout (audits tokens, names, fonts, craft, tells, handoff, a11y, states, copy, system; `briefId` for the brief's platform, viewport, screens and system; `safeArea`, `minTextSize`), figma_export_node (one view at a time: the default cap to read it, `maxSize` about its long side ÷ 8 to squint; `final: true` for a delivery, after a passing figma_sign_off) |
-| **Real content against a screen**: translation growth, long names, big numbers, many and no list items | figma_stress_test (`nodeId`; `cases` expand, long, numbers, many, empty, all by default; `audits` beside craft; reports what each case broke, then deletes its copies unless `keep: true`) |
+| **Real content against a screen**: translation growth, long names, big numbers, many and no list items | figma_stress_test (`nodeId`; `cases` expand, long, numbers, many, empty, all by default; `widths` [390, 768] to see whether it adapts; `audits` beside craft; reports what each case broke, then deletes its copies unless `keep: true`) |
 | Assets for code | figma_download_assets (renders + original image bytes) |
+| Tokens for code | figma_export_tokens (CSS, Tailwind v4 or JSON; never retype values) |
 | Show the user | figma_select, figma_zoom_to (figma_sign_off does both on a pass) |
 | Remove your own work | figma_delete_nodes (ids you created) |
 | Prototype | figma_set_reactions, figma_get_reactions, figma_set_scroll_behavior, figma_set_prototype_flows |

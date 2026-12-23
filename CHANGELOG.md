@@ -2,6 +2,20 @@
 
 Notable changes to `figxel-mcp`, newest first. A version marked **Unreleased** has not been published yet; its heading gets the release date when it is tagged ([CONTRIBUTING.md § Releasing](CONTRIBUTING.md#releasing)).
 
+## Unreleased
+
+### Added
+
+- **The ux skill, two gaps closed:** how to word a confirmation before something that cannot be undone, and what the accessibility report tells the developer about controls without visible words, heading levels and messages that appear by themselves.
+- **`figma_stress_test` tries other widths.** `widths: [390, 768]` resizes a copy of the frame to each and reports what breaks there and not in the original, by layer path. A screen grows taller as its text wraps; a frame in which nothing follows the width says so.
+- **`figma_search_icons` and `figma_insert_icon`: icons by name.** Heroicons 2.2.0 (MIT) ships inside the package: 24 px outline, and solid at 24, 20 and 16 px. Search by name or by meaning ("log out", "warning"); the first use of an icon makes a component on an "Icons" page and every use is an instance, its colour bound to a token when one is given.
+- **`figma_export_tokens`: the file's design tokens as code.** Every local variable with its modes, and the paint, text and effect styles, written to a CSS file, a Tailwind CSS v4 theme or design-token JSON, so an agent no longer reads each value and types it again. Aliases stay references, a mode's block holds on any element of the page, and the code names set in Figma are kept. A re-run replaces its own file and refuses one it did not write.
+- **Find and replace a token.** `figma_search_nodes` takes `uses`, a variable or a style, and lists every layer that uses it, with the fields that hold it and the variables and styles built on it. `figma_replace_usages` swaps one token for another across a subtree, a page or the whole file: text runs, gradient stops and instance overrides included, and layers that inherit from their component are left to follow it. `dryRun` shows the plan first, and the result says what still needs the old token before you delete it.
+- **`figma_fill_from_data`: real rows into a design.** Design one card or table row, name its layers after your columns, and the rest comes from a CSV or JSON file: the item is repeated once per record and filled, component properties and true/false columns included. Running it again with new data updates the list instead of doubling it.
+- **Texts to a file and back: `figma_scan_text_nodes { saveTo }` and `figma_import_texts`.** Every text of a screen goes to a CSV or JSON file for a copy review or a translation, and the edited column comes back to the layers it came from, or to the same places in a copy of the frame. A text someone changed in Figma in the meantime is reported instead of overwritten.
+- **`figma_fix_findings`: the fixes with one certain answer, applied.** Raw colours, spacing and radii that equal exactly one variable or style meant for that use are bound to it across a frame, a text set exactly like one text style gets it, and a text that runs past its column wraps. Where several tokens match, it lists them instead of guessing.
+- **`figma_library_catalog`: library components and styles by name.** A plugin cannot list what a team library holds, so an agent only knew the components a file already used. Open the library file once and save it; after that any file can search it and gets the key, variants and properties to place an instance.
+
 ## 0.4.1 — 2026-11-18
 
 ### Changed
