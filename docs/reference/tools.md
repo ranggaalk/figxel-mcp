@@ -415,7 +415,7 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_suggest_fonts` | yes | yes | yes | |
 | `figma_check_layout` | yes | yes | yes | |
 | `figma_get_library_variables` | yes | unmeasured | unmeasured | |
-| `figma_library_catalog` | unmeasured | unmeasured | unmeasured | New: reads with the calls of `figma_get_local_components` and `figma_get_styles`; searching needs no file open |
+| `figma_library_catalog` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24); searching needs no file open |
 | `figma_get_component` | yes | unmeasured | unmeasured | |
 | `figma_get_motion_context` | yes | no | no | Reads a layer's top-level frame, which the Plugin API finds only in Design files `[C-133]` |
 | `figma_check_motion` | unmeasured | no | no | Reads a top-level frame's keyframes, as `figma_get_motion_context` does `[C-133]`; a read, so it already runs in Design, and `spikes/results/live-check-motion.json` turns that cell yes |
@@ -443,7 +443,7 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_create_text_style` | yes | no | no | Local styles are created only in Design files `[C-133]` `[C-134]` |
 | `figma_create_effect_style` | yes | no | no | Local styles are created only in Design files `[C-133]` `[C-134]` |
 | `figma_import_svg` | yes | unmeasured | unmeasured | |
-| `figma_insert_icon` | unmeasured | no | unmeasured | New; components exist only in Figma Design files, so on a board figma_import_svg places the drawing |
+| `figma_insert_icon` | yes | no | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24); components exist only in Figma Design files, so on a board figma_import_svg places the drawing |
 | `figma_import_image` | yes | unmeasured | unmeasured | |
 | `figma_create_variables` | yes | unmeasured | unmeasured | |
 | `figma_create_grid_style` | yes | no | no | Local styles are created only in Design files `[C-133]` `[C-134]` |
@@ -462,7 +462,7 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_set_text_properties` | yes | unmeasured | unmeasured | |
 | `figma_set_text_range` | yes | unmeasured | unmeasured | |
 | `figma_find_replace_text` | yes | unmeasured | unmeasured | |
-| `figma_import_texts` | unmeasured | unmeasured | unmeasured | New: writes text the way `figma_set_text` does, but not run live yet |
+| `figma_import_texts` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24) |
 | `figma_rename_node` | yes | unmeasured | unmeasured | |
 | `figma_batch_rename_nodes` | yes | unmeasured | unmeasured | |
 | `figma_move_nodes` | yes | unmeasured | unmeasured | |
@@ -471,7 +471,7 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_reorder_nodes` | yes | unmeasured | unmeasured | |
 | `figma_reparent_nodes` | yes | unmeasured | unmeasured | |
 | `figma_clone_node` | yes | unmeasured | unmeasured | |
-| `figma_fill_from_data` | unmeasured | unmeasured | unmeasured | New: made of the calls `figma_clone_node`, `figma_set_text` and `figma_set_instance_properties` make, but not run live yet |
+| `figma_fill_from_data` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24) |
 | `figma_delete_nodes` | yes | unmeasured | unmeasured | |
 | `figma_group_nodes` | yes | unmeasured | unmeasured | |
 | `figma_ungroup_nodes` | yes | unmeasured | unmeasured | |
@@ -515,8 +515,8 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_set_layout_grids` | yes | unmeasured | unmeasured | |
 | `figma_apply_style_to_node` | yes | unmeasured | unmeasured | |
 | `figma_bind_variable_to_node` | yes | unmeasured | unmeasured | |
-| `figma_replace_usages` | unmeasured | unmeasured | unmeasured | New: its writes to text runs, gradient stops and instance overrides wait for a spike |
-| `figma_fix_findings` | unmeasured | unmeasured | unmeasured | New: binds with the calls of the two rows above, but not run live yet |
+| `figma_replace_usages` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24) |
+| `figma_fix_findings` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24) |
 | `figma_set_reactions` | yes | unmeasured | unmeasured | |
 | `figma_remove_reactions` | yes | unmeasured | unmeasured | |
 | `figma_set_variable_mode` | yes | unmeasured | unmeasured | |
@@ -537,7 +537,7 @@ A refusal is `UNSUPPORTED` naming the editor and the file, with `partial: { crea
 | `figma_save_screenshots` | yes | yes | yes | |
 | `figma_export_frames_to_pdf` | yes | yes | yes | |
 | `figma_download_assets` | yes | yes | yes | |
-| `figma_export_tokens` | unmeasured | unmeasured | unmeasured | New, and a read, so it already runs; a recorded live run turns the Design cell yes |
+| `figma_export_tokens` | yes | unmeasured | unmeasured | Design measured by `spikes/results/live-additions.json` (2026-12-24); a read, so it runs on a board and in a deck too |
 | `figma_export_video` | yes | no | no | Video export runs only in Design files `[C-133]`; for a still, `figma_export_node` |
 | `figma_review_video` | yes | yes | yes | Answered by the bridge from a video file; Figma is never asked |
 | `figma_analyze_audio` | yes | yes | yes | Held back (`BRIDGE_ENABLE_AUDIO`). Answered by the bridge from an audio file; Figma is never asked |

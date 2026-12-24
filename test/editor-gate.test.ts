@@ -91,8 +91,7 @@ describe("the editor table", () => {
     ]);
     // A new tool starts unmeasured until its spike records it under spikes/results/.
     expect(notYes("unmeasured")).toEqual([
-      "check_motion", "create_animatic", "export_tokens", "fill_from_data", "fit_sections", "fix_findings", "import_texts",
-      "insert_icon", "library_catalog", "replace_usages",
+      "check_motion", "create_animatic", "fit_sections",
     ]);
     // The whole catalog before FigJam and Slides, plus figma_review_video, which never reaches Figma,
     // figma_create_storyboard, measured by spikes/results/live-storyboard.json, figma_set_motion_plan,
@@ -100,8 +99,8 @@ describe("the editor table", () => {
     // (generate_audio's nodeId goes through check_motion's own row); then the role process's three:
     // figma_get_brief reads, figma_set_brief and figma_sign_off write as the motion plan does; then
     // trust's four, yes ahead of spikes/live-trust.mjs as the role tools are, and figma_search_icons,
-    // which never reaches Figma.
-    expect(notYes("yes")).toHaveLength(127);
+    // which never reaches Figma; then the seven spikes/results/live-additions.json measured.
+    expect(notYes("yes")).toHaveLength(134);
     expect(["analyze_audio", "add_audio", "generate_audio"].map((op) => EDITOR_SUPPORT[op])).toEqual([
       { figma: "yes", figjam: "yes", slides: "yes" },
       { figma: "yes", figjam: "yes", slides: "yes" },
@@ -521,8 +520,8 @@ describe("figma_status per session", () => {
     expect(design!.unavailableTools).toContain("figma_create_stickies");
     expect(design!.unavailableTools).toContain("figma_get_slide_grid");
     expect(design!.unavailableTools).not.toContain("figma_create_page");
-    // figma_fit_sections, figma_check_motion, figma_create_animatic, and the seven of 2026-12-23 that reach Figma.
-    expect(design!.unverifiedTools).toBe(10);
+    // figma_fit_sections, figma_check_motion and figma_create_animatic.
+    expect(design!.unverifiedTools).toBe(3);
     expect(board!.unavailableTools).toContain("figma_create_slides");
     expect(board!.editor).toBe("FigJam");
     expect(board!.unavailableTools).toContain("figma_create_page");
