@@ -44,10 +44,18 @@ function kept(): Kept {
   }
 }
 
-/** The node an id names while it still is one of `type`; a deleted layer may answer with `removed`. */
+/**
+ * The node an id names while it still is one of `type` and in the document. A
+ * main component a person deleted still answers to its id, with `removed` false
+ * and no parent (spikes/results/live-additions.json), so what counts is
+ * whether its parents lead to the document.
+ */
 async function still(id: string | undefined, type: string): Promise<NodeLikeW | null> {
   const n = id ? await api().getNodeByIdAsync(id).catch(() => null) : null;
-  return n && n.type === type && (n as unknown as Any).removed !== true ? n : null;
+  if (!n || n.type !== type || (n as unknown as Any).removed === true) return null;
+  let top: { type: string; parent?: unknown } = n as never;
+  while (top.parent) top = top.parent as typeof top;
+  return top.type === "DOCUMENT" ? n : null;
 }
 
 /** The frame the icon components stand in; what had to be made for it is pushed onto `made`. */

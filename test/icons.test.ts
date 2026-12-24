@@ -156,6 +156,19 @@ describe("figma_insert_icon in the plugin", () => {
     expect(own.children[0].children.map((c: Any) => c.id)).toEqual([again.componentId]);
   });
 
+  it("Figma keeps answering for a deleted main component, without a parent: it is drawn anew all the same", async () => {
+    const first = await insert();
+    const shelf = page("Icons")!.children[0];
+    const gone = shelf.children[0];
+    const byId = figma.getNodeByIdAsync.bind(figma);
+    figma.getNodeByIdAsync = async (id: string) => (id === gone.id ? Object.assign(gone, { removed: false, parent: null }) : byId(id));
+    gone.remove();
+    const again = await insert();
+    expect(again.componentId).not.toBe(first.componentId);
+    expect(shelf.children.map((c: Any) => c.id)).toEqual([again.componentId]);
+    expect((await insert()).componentId).toBe(again.componentId);
+  });
+
   it("without a page to be had, the components stand beside the work", async () => {
     figma.createPage = () => {
       throw new Error("The Starter plan only comes with 3 pages.");
